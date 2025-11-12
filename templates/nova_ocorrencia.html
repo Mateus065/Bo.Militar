@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BO.Militar - Nova Ocorrência</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-content">
+                <a href="{{ url_for('dashboard') }}" class="btn-back">← Voltar</a>
+                <h2>Nova Ocorrência</h2>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            <form method="POST" action="{{ url_for('nova_ocorrencia') }}" enctype="multipart/form-data" class="form-ocorrencia">
+                <div class="form-section">
+                    <h3>Tipo de Emergência</h3>
+                    <div class="emergency-types">
+                        <label class="emergency-type-card">
+                            <input type="radio" name="tipo_emergencia" value="policia" required checked>
+                            <div class="type-content">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                                </svg>
+                                <strong>Polícia Militar</strong>
+                                <span>Segurança pública, crimes, acidentes</span>
+                            </div>
+                        </label>
+                        
+                        <label class="emergency-type-card">
+                            <input type="radio" name="tipo_emergencia" value="bombeiros" required>
+                            <div class="type-content bombeiros">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M20 17.17L18.83 16H19V4h-2v7.5H9V4H7v7H5V4H3v12h1.17L3 17.17V20h7v-3h4v3h7v-2.83zM8 18H5v-.83L6.17 16h2.83v2zm7 0h-2v-2h2v2zm3 0v-.83L19.17 16H22v.83L20.83 18H18z"/>
+                                </svg>
+                                <strong>Corpo de Bombeiros</strong>
+                                <span>Incêndio, resgate, emergências médicas</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <label for="tipo_ocorrencia">Tipo de Ocorrência *</label>
+                    <select id="tipo_ocorrencia" name="tipo_ocorrencia" required>
+                        <option value="">Selecione a categoria</option>
+                        <optgroup label="Polícia Militar">
+                            <option value="Roubo">Roubo</option>
+                            <option value="Furto">Furto</option>
+                            <option value="Assalto">Assalto</option>
+                            <option value="Acidente de Trânsito">Acidente de Trânsito</option>
+                            <option value="Violência Doméstica">Violência Doméstica</option>
+                            <option value="Perturbação da Ordem">Perturbação da Ordem</option>
+                            <option value="Outros">Outros</option>
+                        </optgroup>
+                        <optgroup label="Corpo de Bombeiros">
+                            <option value="Incêndio">Incêndio</option>
+                            <option value="Resgate">Resgate</option>
+                            <option value="Emergência Médica">Emergência Médica</option>
+                            <option value="Acidente com Produtos Químicos">Acidente com Produtos Químicos</option>
+                            <option value="Afogamento">Afogamento</option>
+                            <option value="Outros">Outros</option>
+                        </optgroup>
+                    </select>
+                </div>
+                
+                <div class="form-section">
+                    <label>Localização</label>
+                    <button type="button" class="btn btn-secondary" onclick="capturarLocalizacao()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                        Capturar Localização Atual
+                    </button>
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+                    <input type="text" id="endereco" name="endereco" placeholder="Endereço será preenchido automaticamente" readonly>
+                    <p class="help-text" id="location-status">Clique no botão acima para capturar sua localização</p>
+                </div>
+                
+                <div class="form-section">
+                    <label for="descricao">Descrição da Ocorrência *</label>
+                    <textarea id="descricao" name="descricao" rows="6" 
+                              placeholder="Descreva o que está acontecendo com o máximo de detalhes possível..." 
+                              required></textarea>
+                </div>
+                
+                <div class="form-section">
+                    <label for="arquivos">Fotos e Vídeos (Opcional)</label>
+                    <div class="file-upload">
+                        <input type="file" id="arquivos" name="arquivos" multiple accept="image/*,video/*" onchange="mostrarArquivos(this)">
+                        <label for="arquivos" class="file-upload-label">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/>
+                            </svg>
+                            Selecionar Arquivos
+                        </label>
+                        <p class="help-text">Adicione imagens ou vídeos que possam ajudar no atendimento</p>
+                        <div id="files-preview"></div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                        Enviar Ocorrência
+                    </button>
+                    <p class="help-text">Ao enviar, sua localização e dados serão compartilhados com as autoridades competentes</p>
+                </div>
+            </form>
+        </main>
+    </div>
+    
+    <script>
+        function capturarLocalizacao() {
+            const statusEl = document.getElementById('location-status');
+            
+            if ('geolocation' in navigator) {
+                statusEl.textContent = 'Capturando localização...';
+                statusEl.className = 'help-text info';
+                
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        
+                        document.getElementById('latitude').value = lat;
+                        document.getElementById('longitude').value = lon;
+                        
+                        // Reverse geocoding usando Nominatim (OpenStreetMap)
+                        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                document.getElementById('endereco').value = data.display_name;
+                                statusEl.textContent = '✓ Localização capturada com sucesso!';
+                                statusEl.className = 'help-text success';
+                            })
+                            .catch(error => {
+                                document.getElementById('endereco').value = `Lat: ${lat.toFixed(6)}, Lon: ${lon.toFixed(6)}`;
+                                statusEl.textContent = '✓ Coordenadas capturadas!';
+                                statusEl.className = 'help-text success';
+                            });
+                    },
+                    function(error) {
+                        statusEl.textContent = '✗ Erro ao capturar localização. Verifique as permissões.';
+                        statusEl.className = 'help-text error';
+                    }
+                );
+            } else {
+                statusEl.textContent = '✗ Geolocalização não suportada pelo navegador.';
+                statusEl.className = 'help-text error';
+            }
+        }
+        
+        function mostrarArquivos(input) {
+            const preview = document.getElementById('files-preview');
+            preview.innerHTML = '';
+            
+            if (input.files && input.files.length > 0) {
+                const fileList = document.createElement('div');
+                fileList.className = 'files-list';
+                
+                for (let i = 0; i < input.files.length; i++) {
+                    const file = input.files[i];
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.textContent = `📎 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    fileList.appendChild(fileItem);
+                }
+                
+                preview.appendChild(fileList);
+            }
+        }
+    </script>
+</body>
+</html>

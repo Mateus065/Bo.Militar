@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BO.Militar - Ocorrência #{{ ocorrencia.id }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-content">
+                <a href="{{ url_for('dashboard') }}" class="btn-back">← Voltar</a>
+                <h2>Ocorrência #{{ ocorrencia.id }}</h2>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            <div class="section">
+                <div class="ocorrencia-detalhes">
+                    <div class="ocorrencia-header">
+                        <div>
+                            <span class="badge badge-{{ ocorrencia.tipo_emergencia }}">
+                                {{ ocorrencia.tipo_emergencia|capitalize }}
+                            </span>
+                            <h2>{{ ocorrencia.tipo_ocorrencia }}</h2>
+                        </div>
+                        <span class="status status-{{ ocorrencia.status }}">
+                            {{ ocorrencia.status|replace('_', ' ')|capitalize }}
+                        </span>
+                    </div>
+                    
+                    <div class="detalhes-grid">
+                        <div class="detalhe-item">
+                            <strong>Data de Registro:</strong>
+                            <p>{{ ocorrencia.data_criacao.strftime('%d/%m/%Y às %H:%M') }}</p>
+                        </div>
+                        
+                        <div class="detalhe-item">
+                            <strong>Última Atualização:</strong>
+                            <p>{{ ocorrencia.data_atualizacao.strftime('%d/%m/%Y às %H:%M') }}</p>
+                        </div>
+                        
+                        {% if ocorrencia.endereco %}
+                        <div class="detalhe-item full-width">
+                            <strong>Localização:</strong>
+                            <p>{{ ocorrencia.endereco }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="detalhe-item full-width">
+                            <strong>Descrição:</strong>
+                            <p>{{ ocorrencia.descricao }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if ocorrencia.arquivos %}
+                    <div class="arquivos-section">
+                        <h3>Arquivos Anexados</h3>
+                        <div class="arquivos-grid">
+                            {% for arquivo in ocorrencia.arquivos %}
+                            <div class="arquivo-item">
+                                {% if arquivo.tipo_arquivo == 'imagem' %}
+                                <img src="{{ url_for('static', filename='uploads/' + arquivo.nome_arquivo) }}" alt="Imagem da ocorrência">
+                                {% else %}
+                                <video controls>
+                                    <source src="{{ url_for('static', filename='uploads/' + arquivo.nome_arquivo) }}">
+                                </video>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if current_user.tipo_conta == 'atendente' %}
+                    <div class="acoes-atendente">
+                        <h3>Ações do Atendente</h3>
+                        <div class="status-buttons">
+                            <button onclick="atualizarStatus('pendente')" class="btn btn-secondary">Marcar como Pendente</button>
+                            <button onclick="atualizarStatus('em_atendimento')" class="btn btn-primary">Em Atendimento</button>
+                            <button onclick="atualizarStatus('concluida')" class="btn btn-success">Concluir</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    {% if current_user.tipo_conta == 'atendente' %}
+    <script>
+        function atualizarStatus(novoStatus) {
+            if (confirm('Deseja realmente atualizar o status desta ocorrência?')) {
+                fetch('{{ url_for("atualizar_status", id=ocorrencia.id) }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: novoStatus })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Status atualizado com sucesso!');
+                        location.reload();
+                    } else {
+                        alert('Erro ao atualizar status');
+                    }
+                })
+                .catch(error => {
+                    alert('Erro ao atualizar status');
+                });
+            }
+        }
+    </script>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BO.Militar - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-small">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2>BO.Militar</h2>
+                    <p>Olá, {{ current_user.tipo_conta|capitalize }}</p>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Sair</a>
+            </div>
+        </header>
+        
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% if current_user.tipo_conta == 'cidadao' %}
+            <div class="emergency-alert">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+                </svg>
+                <div>
+                    <strong>Emergência?</strong>
+                    <p>Use o botão abaixo para registrar uma nova ocorrência e acionar as autoridades</p>
+                </div>
+            </div>
+            
+            <a href="{{ url_for('nova_ocorrencia') }}" class="btn btn-primary btn-large">
+                + Registrar Nova Ocorrência
+            </a>
+            {% endif %}
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Meus B.O.s</h3>
+                        <p>Acompanhar registros</p>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-icon chat">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Chat</h3>
+                        <p>Falar com a central</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Como Funciona</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div>
+                            <h3>Registre a ocorrência</h3>
+                            <p>Escolha o tipo de emergência e descreva a situação</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div>
+                            <h3>Localização automática</h3>
+                            <p>Sua localização é enviada automaticamente para as autoridades</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div>
+                            <h3>Acompanhe em tempo real</h3>
+                            <p>Receba atualizações sobre o andamento da sua ocorrência</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2>Minhas Ocorrências</h2>
+                {% if ocorrencias %}
+                <div class="ocorrencias-list">
+                    {% for ocorrencia in ocorrencias %}
+                    <div class="ocorrencia-card">
+                        <div class="ocorrencia-header">
+                            <div>
+                                <span class="badge badge-{{ ocorrencia.tipo_emergencia }}">
+                                    {{ ocorrencia.tipo_emergencia|capitalize }}
+                                </span>
+                                <h3>{{ ocorrencia.tipo_ocorrencia }}</h3>
+                            </div>
+                            <span class="status status-{{ ocorrencia.status }}">
+                                {{ ocorrencia.status|replace('_', ' ')|capitalize }}
+                            </span>
+                        </div>
+                        <p>{{ ocorrencia.descricao[:100] }}{% if ocorrencia.descricao|length > 100 %}...{% endif %}</p>
+                        <div class="ocorrencia-footer">
+                            <span>{{ ocorrencia.data_criacao.strftime('%d/%m/%Y %H:%M') }}</span>
+                            <a href="{{ url_for('ver_ocorrencia', id=ocorrencia.id) }}">Ver detalhes →</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-message">Nenhuma ocorrência registrada ainda.</p>
+                {% endif %}
+            </div>
+            
+            <div class="emergency-contacts">
+                <h2>Contatos de Emergência</h2>
+                <div class="contact-grid">
+                    <div class="contact-card pm">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20.5 6c-2.61.7-5.67 1-8.5 1s-5.89-.3-8.5-1L3 8c1.86.5 4 .83 6 1v13h2v-6h2v6h2V9c2-.17 4.14-.5 6-1l-.5-2zM12 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+                        </svg>
+                        <div>
+                            <strong>Polícia Militar</strong>
+                            <p class="contact-number">190</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-card bombeiros">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20 17.17L18.83 16H19V4h-2v7.5H9V4H7v7H5V4H3v12h1.17L3 17.17V20h7v-3h4v3h7v-2.83zM8 18H5v-.83L6.17 16h2.83v2zm7 0h-2v-2h2v2zm3 0v-.83L19.17 16H22v.83L20.83 18H18z"/>
+                        </svg>
+                        <div>
+                            <strong>Corpo de Bombeiros</strong>
+                            <p class="contact-number">193</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

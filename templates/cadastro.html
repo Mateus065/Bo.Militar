@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BO.Militar - Cadastro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="login-card">
+            <div class="logo">
+                <div class="shield-icon">
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="white">
+                        <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <h1>BO.Militar</h1>
+            <p class="subtitle">Criar Nova Conta</p>
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            <form method="POST" action="{{ url_for('cadastro') }}">
+                <div class="form-group">
+                    <label>Tipo de Conta</label>
+                    <div class="account-types">
+                        <label class="account-type">
+                            <input type="radio" name="tipo_conta" value="cidadao" checked>
+                            <div class="account-card">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                </svg>
+                                <div>
+                                    <strong>Cidadão</strong>
+                                    <span>Registrar e acompanhar ocorrências</span>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <label class="account-type">
+                            <input type="radio" name="tipo_conta" value="atendente">
+                            <div class="account-card atendente">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17.5 4.5c-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5-1.45 0-2.99.22-4.28.79C1.49 5.62 1 6.33 1 7.14v11.28c0 1.3 1.22 2.26 2.48 1.94.98-.25 2.02-.36 3.02-.36 1.56 0 3.22.26 4.56.92.22.11.48.11.7 0 1.34-.67 3-.92 4.56-.92 1 0 2.04.11 3.02.36 1.26.33 2.48-.63 2.48-1.94V7.14c0-.81-.49-1.52-1.22-1.85-1.29-.57-2.83-.79-4.28-.79z"/>
+                                </svg>
+                                <div>
+                                    <strong>Atendente (PM/Bombeiros)</strong>
+                                    <span>Receber e atender chamados</span>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">E-mail *</label>
+                    <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="senha">Senha *</label>
+                    <input type="password" id="senha" name="senha" placeholder="••••••••" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmar_senha">Confirmar Senha *</label>
+                    <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="••••••••" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Cadastrar</button>
+                
+                <p class="cadastro-link">
+                    Já tem conta? <a href="{{ url_for('login') }}">Faça login</a>
+                </p>
+            </form>
+            
+            <div class="emergency-info">
+                <p>Em casos de emergência extrema, ligue diretamente para</p>
+                <p><strong class="emergency-number">190 (PM)</strong> ou <strong class="emergency-number">193 (Bombeiros)</strong></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
